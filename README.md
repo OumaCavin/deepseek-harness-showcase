@@ -41,6 +41,11 @@
 
 ## What this repository is
 
+The live deployment is verified end to end: `scripts/capture-live-deployment.mjs` opens the
+published site in a real browser, runs a turn through the simulator and stores the result as
+`docs/images/12-live-deployment.png`.
+
+
 The [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (`dsh`) is an open source agent
 harness built on an *everything-is-a-plugin* architecture. Models, tools, sessions, sandboxes, storage,
 loops and the user interface are all plugins mounted on a shared context, and every registration a
@@ -63,6 +68,10 @@ and no API key to configure.
 
 <details open>
 <summary><strong>The deployed explorer</strong></summary>
+
+<p align="center">
+  <img src="docs/images/12-live-deployment.png" alt="The live deployment running in a browser" width="100%" />
+</p>
 
 <p align="center">
   <img src="docs/images/02-kernel-dispatch-playground.png" alt="The dispatch playground" width="100%" />
