@@ -1,0 +1,15 @@
+services:
+  explorer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: deepseek-harness-showcase:latest
+    container_name: deepseek-harness-showcase
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
