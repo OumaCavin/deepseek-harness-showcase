@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a defect in the showcase application or the packages.
+title: '[Bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a defect. The repository runs an
+        automated audit for the commit history and the repository content, so a
+        reproduction that names the command and the observed output is the
+        fastest way to a fix.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The command you ran and what you observed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: The operating system, the Node release and the browser.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Attach a screenshot when the defect is visual.
