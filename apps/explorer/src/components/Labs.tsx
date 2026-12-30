@@ -16,7 +16,7 @@ interface DispatchResult {
 }
 
 /** Run a live dispatch on a real context and collect what happened. */
-function runDispatch(mode: Mode): DispatchResult {
+async function runDispatch(mode: Mode, veto: boolean): Promise<DispatchResult> {
   const ctx = Context.create()
   const lines: string[] = []
 
@@ -37,12 +37,13 @@ function runDispatch(mode: Mode): DispatchResult {
     return 'allow'
   })
 
-  ctx.on('tools/pre-execute', () => {
+  ctx.on('tools/pre-execute', (_call: unknown, next?: () => unknown) => {
     lines.push('listener three runs last')
+    if (typeof next === 'function') return next()
     return 'allow'
   })
 
-  const payload = { tool: 'bash', arguments: { command: 'ls' } }
+  const payload = { tool: veto ? 'bash' : 'read_file', arguments: { path: 'README.md' } }
   let outcome = ''
 
   if (mode === 'emit') {
@@ -56,10 +57,10 @@ function runDispatch(mode: Mode): DispatchResult {
     outcome = 'the outermost listener returned: ' + String(result)
   } else if (mode === 'parallel') {
     outcome = 'every listener was awaited'
-    void ctx.parallel('tools/pre-execute', payload)
+    await ctx.parallel('tools/pre-execute', payload)
   } else if (mode === 'serial') {
     outcome = 'listeners run in order until one bails'
-    void ctx.serial('tools/pre-execute', payload)
+    await ctx.serial('tools/pre-execute', payload)
   } else {
     const result = ctx.bail('tools/pre-execute', payload)
     outcome = 'the first bail value wins: ' + String(result)
@@ -71,7 +72,9 @@ function runDispatch(mode: Mode): DispatchResult {
 /** The dispatch mode playground. */
 export function DispatchPlayground() {
   const [mode, setMode] = useState<Mode>('waterfall')
+  const [veto, setVeto] = useState(false)
   const [result, setResult] = useState<DispatchResult | null>(null)
+  const [running, setRunning] = useState(false)
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -98,10 +101,30 @@ export function DispatchPlayground() {
             </button>
           ))}
         </div>
+        <label className="mt-4 flex items-start gap-3 rounded-lg border border-slate-800 bg-slate-950/40 p-3">
+          <input
+            type="checkbox"
+            checked={veto}
+            onChange={(event) => setVeto(event.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-cyan-400"
+          />
+          <span>
+            <span className="block text-sm text-slate-200">Let the first listener veto the call</span>
+            <span className="block text-xs text-slate-500">
+              In waterfall mode a listener that returns without calling next stops the whole chain.
+            </span>
+          </span>
+        </label>
+
         <button
           type="button"
-          onClick={() => setResult(runDispatch(mode))}
-          className="mt-5 inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-400"
+          disabled={running}
+          onClick={async () => {
+            setRunning(true)
+            setResult(await runDispatch(mode, veto))
+            setRunning(false)
+          }}
+          className="mt-5 inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-400 disabled:opacity-60"
         >
           <Play className="h-4 w-4" />
           Dispatch

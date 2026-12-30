@@ -25,6 +25,15 @@ test('the dispatch playground runs real code', async ({ page }) => {
   await expect(page.getByText('the body runs')).toBeVisible()
 })
 
+test('a waterfall listener can veto the whole chain', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => document.querySelector('#kernel')?.scrollIntoView())
+  await page.getByLabel('Let the first listener veto the call').check()
+  await page.getByRole('button', { name: 'Dispatch', exact: true }).click()
+  await expect(page.getByText('listener one vetoes the chain')).toBeVisible()
+  await expect(page.getByText('the body runs')).toHaveCount(0)
+})
+
 test('the turn simulator replays a turn', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => document.querySelector('#runtime')?.scrollIntoView())
