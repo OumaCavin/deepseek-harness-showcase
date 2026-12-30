@@ -1,0 +1,39 @@
+{
+  "name": "deepseek-harness-showcase",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An end-to-end showcase that demonstrates how DeepSeek Harness composes an agent runtime out of interchangeable plugins on the Cordis kernel.",
+  "author": "Cavin Otieno <cavin.otieno012@gmail.com>",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @dsh-showcase/explorer",
+    "dev": "npm run dev --workspace @dsh-showcase/explorer",
+    "preview": "npm run preview --workspace @dsh-showcase/explorer",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:hygiene": "node scripts/verify-repo-hygiene.mjs",
+    "check:history": "node scripts/verify-commit-history.mjs",
+    "check:diagrams": "node scripts/sync-readme-diagrams.mjs --check",
+    "sync:diagrams": "node scripts/sync-readme-diagrams.mjs",
+    "lint": "npm run typecheck && npm run check:hygiene && npm run check:history && npm run check:diagrams",
+    "capture:screenshots": "node scripts/capture-screenshots.mjs",
+    "verify": "npm run lint && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
