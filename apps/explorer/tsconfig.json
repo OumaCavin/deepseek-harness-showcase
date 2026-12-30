@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "baseUrl": ".",
+    "paths": {
+      "@dsh-showcase/cordis-lite": ["../../packages/cordis-lite/src/index.ts"],
+      "@dsh-showcase/dsh-runtime-sim": ["../../packages/dsh-runtime-sim/src/index.ts"],
+      "@dsh-showcase/dsh-plugin-inspector": ["../../packages/dsh-plugin-inspector/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}
