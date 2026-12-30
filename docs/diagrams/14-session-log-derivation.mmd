@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph durable["Durable session events"]
+    turnstart["turn/start"]
+    stepstart["step/start"]
+    system["system/message"]
+    user["user/message"]
+    assistant["assistant/message"]
+    attempt["assistant/attempt"]
+    toolcall["tool/call"]
+    toolresult["tool/result"]
+    turnend["turn/end"]
+  end
+
+  log["The append-only log"]
+  turnstart --> log
+  stepstart --> log
+  system --> log
+  user --> log
+  assistant --> log
+  attempt --> log
+  toolcall --> log
+  toolresult --> log
+  turnend --> log
+
+  log --> derive["deriveMessages()<br/>projects the model visible history"]
+  derive --> history["The frozen request history"]
+
+  attempt -.->|excluded| history
+  toolresult --> derive
+
+  log --> replay["Replay<br/>transcripts, forks and resumes"]
+  log --> ui["Live clients<br/>session/event broadcast"]

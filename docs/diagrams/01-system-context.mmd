@@ -1,0 +1,17 @@
+flowchart LR
+  reader["Reader"]
+  browser["Web browser"]
+  explorer["DeepSeek Harness Explorer<br/>static single page app"]
+  pages["GitHub Pages<br/>oumacavin.github.io/deepseek-harness-showcase"]
+  repo["GitHub repository<br/>OumaCavin/deepseek-harness-showcase"]
+  actions["GitHub Actions<br/>lint, typecheck, test, build"]
+  harness["DeepSeek Harness<br/>upstream dsh runtime"]
+
+  reader --> browser
+  browser --> pages
+  pages --> explorer
+  explorer --> repo
+  actions --> repo
+  actions --> pages
+  explorer -. "models the behaviour of" .-> harness
+  repo -. "documents the architecture of" .-> harness

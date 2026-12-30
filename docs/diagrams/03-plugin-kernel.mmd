@@ -1,0 +1,49 @@
+classDiagram
+  class Context {
+    +provide(name, value) Disposable
+    +get(name) T
+    +effect(body, label) Disposable
+    +on(event, listener) Disposable
+    +emit(event, ...args) void
+    +waterfall(event, ...args) any
+    +parallel(event, ...args) Promise
+    +serial(event, ...args) Promise
+    +bail(event, ...args) any
+    +plugin(plugin, config) Fiber
+    +isolate(name, label) Context
+    +extend(meta) Context
+    +intercept(name, metadata) Context
+  }
+
+  class Service {
+    +name string
+    +ctx Context
+  }
+
+  class EventsService {
+    +on(event, listener) Disposable
+    +register(event, listener) Disposable
+    +emit(event, ...args) void
+    +waterfall(event, ...args) any
+  }
+
+  class Fiber {
+    +name string
+    +state FiberState
+    +effectLabels string[]
+    +ready Promise
+    +dispose() Promise
+  }
+
+  class LoggerService {
+    +info(...args)
+    +warn(...args)
+    +error(...args)
+    +child(name) Logger
+  }
+
+  Context *-- EventsService
+  Context *-- LoggerService
+  Context "1" --> "*" Fiber : owns
+  Service --> Context : registers into
+  Fiber --> Context : activates in

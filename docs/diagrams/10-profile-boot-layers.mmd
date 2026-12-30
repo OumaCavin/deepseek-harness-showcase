@@ -1,0 +1,15 @@
+flowchart TD
+  empty["An empty root context"]
+
+  empty --> l1["Layer 1<br/>the bundle patches named by the profile manifest<br/>dsh.profile.bundles"]
+  l1 --> l2["Layer 2<br/>the profile patch file<br/>the profile own cordis.patch.yml"]
+  l2 --> l3["Layer 3<br/>the home patch file<br/>the machine local cordis.patch.yml"]
+  l3 --> l4["Layer 4<br/>every command line patch overlay<br/>in argument order"]
+  l4 --> tree["The composed plugin tree"]
+
+  tree --> hmr{"Does the final composition include the hot reload plugin?"}
+  hmr -->|yes| live["A configuration change takes effect without a restart"]
+  hmr -->|no| restart["A configuration change needs a restart"]
+
+  rule["Later layers win per row<br/>a patch replaces the complete config value of the targeted row<br/>and may insert new rows"]
+  l4 -.-> rule

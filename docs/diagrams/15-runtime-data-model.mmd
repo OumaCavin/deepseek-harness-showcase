@@ -1,0 +1,68 @@
+erDiagram
+  SESSION_LOG ||--o{ SESSION_EVENT : contains
+  SESSION_LOG ||--o{ MODEL_MESSAGE : derives
+  SESSION_EVENT ||--o| TOOL_CALL : describes
+  TOOL_CALL ||--|| TOOL_RESULT : produces
+  TOOL_RESULT ||--o{ TOOL_DEFINITION : executed_by
+  AGENT ||--o{ TURN : runs
+  TURN ||--|{ STEP : contains
+  STEP ||--o{ MODEL_CALL : issues
+  MODEL_CALL ||--o{ MODEL_CHUNK : streams
+  TRACE_ENTRY ||--o{ SESSION_EVENT : mirrors
+  PLUGIN ||--o{ CONTRIBUTION : registers
+  CONTRIBUTION ||--o{ EFFECT : owns
+
+  SESSION_LOG {
+    string type
+  }
+  SESSION_EVENT {
+    string type
+    number at
+  }
+  MODEL_MESSAGE {
+    string role
+    string content
+  }
+  TOOL_CALL {
+    string id
+    string name
+  }
+  TOOL_RESULT {
+    string content
+    boolean isError
+  }
+  TOOL_DEFINITION {
+    string name
+    string description
+  }
+  AGENT {
+    string id
+    string status
+  }
+  TURN {
+    number index
+  }
+  STEP {
+    number index
+  }
+  MODEL_CALL {
+    string model
+  }
+  MODEL_CHUNK {
+    string type
+    string content
+  }
+  TRACE_ENTRY {
+    string name
+    string domain
+    string mode
+  }
+  PLUGIN {
+    string name
+  }
+  CONTRIBUTION {
+    string name
+  }
+  EFFECT {
+    string label
+  }

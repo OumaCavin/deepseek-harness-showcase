@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph domains["The three event domains"]
+    session["Session events<br/>durable facts appended to the log<br/>turn/start, user/message, assistant/message, tool/call, tool/result"]
+    agent["Agent events<br/>live coordination for work in flight<br/>agent/inbox, agent/pre-step, agent/request, agent/assistant-stream"]
+    capability["Capability events<br/>policy attached to a seam<br/>fs/write-intent, tools/pre-execute, telemetry/export"]
+  end
+
+  log["The append-only session log"] --> session
+  session -->|broadcast through session/event| client["Clients and SDK listeners"]
+  session -->|derives| history["The model visible history"]
+  agent -->|transient| client
+  agent -->|never replayed| scratch["Process local state"]
+  capability -->|guards| seam["Filesystem, tools and telemetry seams"]
+
+  rule["Model visible means logged<br/>a new model visible input has to become a session event first"]
+  history -.-> rule

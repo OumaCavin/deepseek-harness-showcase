@@ -1,0 +1,27 @@
+sequenceDiagram
+  participant Loader as Loader
+  participant Registry as Plugin registry
+  participant Fiber as Plugin fiber
+  participant Context as Shared context
+  participant Store as Service store
+  participant Events as Event bus
+
+  Loader->>Registry: plugin(entry)
+  Registry->>Registry: read inject declaration
+  alt required services missing
+    Registry-->>Loader: fiber stays pending
+    Context->>Registry: service registered later
+    Registry->>Fiber: activate
+  else required services present
+    Registry->>Fiber: activate
+  end
+  Fiber->>Context: apply(ctx, config)
+  Context->>Store: provide(service)
+  Store-->>Context: service visible by name
+  Context->>Events: on(event, listener)
+  Events-->>Context: listener registered
+  Note over Fiber,Context: every registration is a reversible effect
+  Loader->>Fiber: dispose()
+  Fiber->>Events: unwind listeners
+  Fiber->>Store: unwind services
+  Note over Store: the context returns to its previous state

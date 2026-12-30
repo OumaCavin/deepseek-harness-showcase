@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph github["GitHub"]
+    repo["The repository<br/>OumaCavin/deepseek-harness-showcase"]
+    actions["GitHub Actions runners"]
+    pages["GitHub Pages"]
+    registry["GitHub Pages build environment"]
+  end
+
+  registry["The Pages environment<br/>holds the deployed artifact"]
+  repo -->|push or pull request| actions
+  actions -->|build the static bundle| artifact["The static bundle<br/>index.html, assets, diagrams"]
+  artifact -->|upload-pages-artifact| registry
+  registry -->|deploy-pages| pages
+  pages -->|served over TLS| visitor["A visitor"]
+  visitor -->|requests the deployed site| pages
+
+  note["The application is a static single page application<br/>there is no server side runtime and no data store"]
+  pages -.-> note

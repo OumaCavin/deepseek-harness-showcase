@@ -1,0 +1,24 @@
+flowchart LR
+  push["A push or a pull request"]
+  trigger["GitHub Actions trigger"]
+
+  subgraph ci["Continuous integration"]
+    install["Install the workspace<br/>npm ci"]
+    lint["Lint<br/>typecheck, repository hygiene, commit history"]
+    test["Unit tests<br/>kernel, runtime model, plugin"]
+    build["Production build<br/>vite build"]
+    artifact["Upload the Pages artifact"]
+  end
+
+  subgraph deploy["Deployment"]
+    gate["Deploy the Pages artifact<br/>actions/deploy-pages"]
+    live["The published site<br/>oumacavin.github.io/deepseek-harness-showcase"]
+  end
+
+  push --> trigger --> ci
+  install --> lint --> test --> build --> artifact
+  artifact --> gate --> live
+  build --> e2e["End to end suite<br/>Playwright against the production build"]
+  e2e --> gate
+  lint -->|a failing check| fail["The pipeline stops before deployment"]
+  test -->|a failing check| fail

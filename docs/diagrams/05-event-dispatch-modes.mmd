@@ -1,0 +1,20 @@
+flowchart TD
+  dispatch["Dispatch an event"]
+
+  dispatch --> emit["emit<br/>synchronous, no await, no return value"]
+  dispatch --> parallel["parallel<br/>all listeners run concurrently, awaited"]
+  dispatch --> serial["serial<br/>listeners run in order, awaited, stops at a bail value"]
+  dispatch --> bail["bail<br/>synchronous, stops at the first bail value"]
+  dispatch --> waterfall["waterfall<br/>around middleware, the last argument is next"]
+
+  emit --> e1["a throwing listener does not stop the others<br/>errors are aggregated"]
+  parallel --> p1["every listener is awaited<br/>a rejection is aggregated"]
+  serial --> s1["the first bail value wins<br/>null, false and undefined do not bail"]
+  bail --> b1["the first bail value wins<br/>listeners after it never run"]
+  waterfall --> w1["listeners run outermost first<br/>returning without next vetoes the chain"]
+
+  emit -.-> "observe" .-> use["Use case: broadcast a status change"]
+  parallel -.-> "observe" .-> use2["Use case: fan out to independent observers"]
+  serial -.-> "decide" .-> use3["Use case: a terminal checkpoint with one winner"]
+  bail -.-> "decide" .-> use4["Use case: the first veto wins"]
+  waterfall -.-> "wrap" .-> use5["Use case: policy hooks that may rewrite or veto"]

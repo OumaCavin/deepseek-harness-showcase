@@ -1,0 +1,48 @@
+flowchart TD
+  model["The assistant message contains a tool call"]
+  executor["ctx.tools.execute()<br/>raw batch, agent, tool step, optional logging"]
+  call["Session event: tool/call<br/>logged before execution"]
+  pre["tools/pre-execute waterfall<br/>hooks, permission, sandbox"]
+  approval["ctx.approval one-shot prompt<br/>absent or unanswerable means deny"]
+  guards["Registered monotonic guards<br/>deny or abstain, identity protected"]
+  denied["Denied or approval refused<br/>the tool body never runs"]
+  around["tools/execute waterfall<br/>timeout, retry and metrics around dispatch"]
+  body["The registered tool body"]
+  fsgate["fs/write-intent or fs/edit-intent<br/>tool file system mutations only"]
+  owned["Tool owned session events<br/>todo/write, fs/observed, hook/invoked"]
+  project["ToolDefinition.projectContent<br/>execution prepared text and images"]
+  post["tools/post-execute waterfall<br/>accept, block, replace, add context"]
+  normalized["Pipeline normalization<br/>a snapshot failure becomes isError"]
+  finalize["ToolDefinition.finalizeContent<br/>the last content only invariant"]
+  final["tools/result notification<br/>the frozen authoritative outcome"]
+  result["Session event: tool/result<br/>one model facing outcome"]
+  context["Active batch additional contexts<br/>an ordered first in first out queue"]
+
+  model --> executor --> call
+  call --> pre
+  pre -->|deny| denied
+  pre -->|ask| approval
+  approval -->|allowed once| guards
+  approval -->|rejected or unavailable| denied
+  pre -->|allow| guards
+  guards -->|allow| around
+  guards -->|deny| denied
+  guards -.->|throw| normalized
+  pre -.->|throw| normalized
+  approval -.->|throw| normalized
+  denied --> project
+  around --> body
+  body --> fsgate
+  fsgate --> body
+  body --> owned
+  body --> around
+  around --> project
+  project --> post
+  project -.->|throw| normalized
+  around -.->|wrapper throws| normalized
+  post -.->|throw| normalized
+  post --> finalize
+  normalized --> finalize
+  finalize --> final
+  final --> result
+  result --> context

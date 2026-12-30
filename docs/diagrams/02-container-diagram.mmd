@@ -1,0 +1,30 @@
+flowchart TB
+  subgraph web["Web application"]
+    ui["Explorer UI<br/>React, TypeScript, Tailwind"]
+    labs["Interactive labs<br/>dispatch, turn, pipeline"]
+    diagrams["Diagram gallery<br/>Mermaid"]
+  end
+
+  subgraph packages["Workspace packages"]
+    kernel["cordis-lite<br/>context, service, events, effects"]
+    runtime["dsh-runtime-sim<br/>agent loop, session log, tools"]
+    plugin["dsh-plugin-inspector<br/>a real plugin"]
+  end
+
+  subgraph delivery["Delivery"]
+    ci["GitHub Actions<br/>ci.yml"]
+    pagesjob["GitHub Actions<br/>deploy-pages.yml"]
+    site["GitHub Pages site"]
+  end
+
+  ui --> labs
+  ui --> diagrams
+  labs --> kernel
+  labs --> runtime
+  labs --> plugin
+  plugin --> runtime
+  runtime --> kernel
+  ci --> labs
+  ci --> ui
+  pagesjob --> ui
+  pagesjob --> site

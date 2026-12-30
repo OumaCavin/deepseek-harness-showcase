@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph seam["A capability seam"]
+    definition["Service definition<br/>the abstract class or registry that owns the ctx key"]
+    provider["Service provider<br/>one or more concrete implementations"]
+    consumer["Consumer<br/>a model facing tool or another service"]
+  end
+
+  definition -->|declares the contract| provider
+  provider -->|implements| definition
+  consumer -->|injects by name| definition
+  definition -->|resolves to| provider
+
+  shell["ctx.shell"] --> definition
+  local["dsh-bash-local"] --> provider
+  sandbox["dsh-bash-sandbox"] --> provider
+  tool["dsh-tool-bash"] --> consumer
+
+  filesystem["ctx.fs"] --> definition
+  fsprovider["A remote or local file system provider"] --> provider
+
+  note["One provider swap changes the whole product<br/>because the seam is the only coupling point"]
+  definition -.-> note
+  provider -.-> note

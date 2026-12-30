@@ -1,0 +1,51 @@
+sequenceDiagram
+  participant User
+  participant Agent
+  participant Driver as Agent loop
+  participant Hooks as Hook listeners
+  participant Prompt as System prompt
+  participant LLM as Model adapter
+  participant Tools as Tool registry
+  participant Session as Session log
+  participant UI as Client
+
+  User->>Agent: followup(content)
+  Agent-->>UI: agent/inbox/inserted
+  Agent->>Driver: queued work wakes the driver
+  Driver-->>UI: agent/status running
+  Driver->>Session: turn/start
+  Note over Driver,Session: claim the next step input plus one queued message
+  Driver->>Prompt: assemble sections and tool schemas
+  Driver->>Hooks: agent/pre-step waterfall
+  Hooks-->>Driver: reject or enter(messages)
+  alt the step is rejected
+    Driver->>Session: turn/end
+  else the step is entered
+    Driver->>Session: step/start
+    Driver->>Hooks: agent/request waterfall
+    Driver->>LLM: prepareCall(config, signal)
+    Driver->>Session: system/message
+    Driver->>Session: user/message
+    Driver->>Session: request/header
+    Note over Driver,Session: derive and freeze the history from the log
+    Driver->>LLM: llm/stream waterfall
+    LLM-->>Driver: text chunks and tool calls
+    Driver-->>UI: agent/assistant-stream chunks
+    Driver->>Hooks: agent/request-finish waterfall
+    Hooks-->>Driver: keep or retry
+    Driver->>Session: assistant/message
+    Driver-->>UI: agent/assistant-stream end
+    loop for every requested tool call
+      Driver->>Session: tool/call
+      Driver->>Tools: execute the batch
+      Tools->>Session: tool/result
+    end
+    Driver->>Session: step/end
+    opt tools owe another request
+      Driver->>Driver: claim the next step input
+      Driver->>Hooks: agent/pre-step waterfall
+    end
+    Driver->>Hooks: agent/turn-stopping serial checkpoint
+    Driver->>Session: turn/end
+    Driver-->>UI: agent/status idle
+  end

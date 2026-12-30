@@ -1,0 +1,41 @@
+flowchart TB
+  app["apps/explorer<br/>the deployed web application"]
+  kernel["packages/cordis-lite<br/>the kernel"]
+  sim["packages/dsh-runtime-sim<br/>the runtime model"]
+  inspector["packages/dsh-plugin-inspector<br/>the plugin"]
+
+  app --> kernel
+  app --> sim
+  app --> inspector
+  sim --> kernel
+  inspector --> kernel
+  inspector --> sim
+
+  subgraph kernelfiles["cordis-lite"]
+    kcontext["context.ts"]
+    kevents["events.ts"]
+    kservice["service.ts"]
+    ktypes["types.ts"]
+  end
+
+  kcontext --> kevents
+  kcontext --> kservice
+  kcontext --> ktypes
+  kevents --> ktypes
+
+  subgraph simfiles["dsh-runtime-sim"]
+    sloop["agent-loop.ts"]
+    sservices["services.ts"]
+    stools["tools.ts"]
+    slog["session-log.ts"]
+    smodel["model-adapter.ts"]
+    sruntime["runtime.ts"]
+  end
+
+  sloop --> sservices
+  sloop --> stools
+  sloop --> smodel
+  sloop --> slog
+  sruntime --> sloop
+  sruntime --> sservices
+  sruntime --> stools
